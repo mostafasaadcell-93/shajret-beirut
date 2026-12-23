@@ -5,6 +5,14 @@
 <title>Beirut's Christmas tree, 2026</title>
 <meta name="claude:search" content="A real-time 3D recreation of the 25 metre Christmas tree in Martyrs' Square, Beirut, as it stood before 23 December 2026. A short intro switches the lights on from the base to the star, then visitors drag to walk around the tree, with the blue-domed mosque, the cathedral bell tower and the Lebanese flag around it at night.">
 <meta name="description" content="The Christmas tree of Martyrs' Square, Beirut, rebuilt in 3D as it stood before 23 December 2026.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="شجرة بيروت | Beirut's Christmas tree in 3D">
+<meta property="og:description" content="Walk around the tree of Martyrs' Square the way it stood, lights and all. Made by Astrospear.">
+<meta property="og:url" content="https://shajret-beirut.vercel.app/">
+<meta property="og:image" content="https://shajret-beirut.vercel.app/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07080d">
 <style>
@@ -18,7 +26,7 @@ html,body{height:100%;overflow:hidden;background:#07080d;color:#fdf3dc;font:400 
 #gl:active{cursor:grabbing}
 .ready #gl{opacity:1}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-button:focus-visible{outline:2px solid #ffd98a;outline-offset:3px}
+button:focus-visible,a:focus-visible{outline:2px solid #ffd98a;outline-offset:3px}
 .shade{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.4s;background:linear-gradient(90deg,rgba(5,6,11,.80),rgba(5,6,11,.42) 30%,transparent 52%)}
 .titled .shade{opacity:1}
 #load{position:fixed;inset:0;display:grid;place-items:center;transition:opacity .8s;pointer-events:none}
@@ -40,6 +48,7 @@ button:focus-visible{outline:2px solid #ffd98a;outline-offset:3px}
 .roam .hero>*{opacity:0!important;transform:translateY(10px)!important;transition-duration:.5s!important;transition-delay:0s!important}.roam .row{pointer-events:none}.roam .shade{opacity:0}
 .row{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
 .btn{height:48px;padding:0 22px;border-radius:99px;font-weight:500;background:#ffe3a1;color:#2a1b06;transition:background .2s,transform .2s}
+.by{display:inline-flex;align-items:center;text-decoration:none;background:rgba(9,10,16,.5);color:#ffe3a1;box-shadow:inset 0 0 0 1px rgba(255,227,161,.45)}.by:hover{background:rgba(255,227,161,.16)!important}
 .btn:hover{background:#fff1cb}.btn:active{transform:scale(.97)}
 nav{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,14px);display:flex;gap:4px;padding:5px;border-radius:99px;background:rgba(9,10,16,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .8s .5s,transform .9s .5s}
 .free nav{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -55,7 +64,7 @@ nav button[aria-pressed=true]{background:rgba(255,227,161,.16);color:#ffe3a1}
  .shade{background:linear-gradient(0deg,rgba(5,6,11,.95) 6%,rgba(5,6,11,.72) 27%,transparent 46%)}
  .hero{left:20px;right:20px;top:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 70px);transform:none;max-width:none;text-align:center}
  .hero .ar{font-size:min(12vw,3.4rem);width:auto}.hero h1{font-size:1.36rem;margin-top:4px}.hero p{margin:6px auto 0;font-size:.95rem;max-width:32ch;text-wrap:balance}.row{justify-content:center;margin-top:14px}
- .hint{left:0;right:0;top:14px;text-align:center;font-size:.86rem}.btn{height:46px}
+ .hint{left:0;right:0;top:14px;text-align:center;font-size:.86rem}.btn{height:46px;padding:0 17px;font-size:.95rem}
 }
 @media(max-height:480px){.hint{display:none}nav{left:auto;right:20px;transform:none!important}#skip{bottom:20px}}
 @media(max-width:380px){nav button{padding:0 13px}}
@@ -71,7 +80,7 @@ nav button[aria-pressed=true]{background:rgba(255,227,161,.16);color:#ffe3a1}
   <div class="ar" lang="ar" dir="rtl">شجرة بيروت</div>
   <h1>Beirut's Christmas tree, still standing</h1>
   <p>Rebuilt in 3D the way it stood in Martyrs' Square before it was burned on 23 December 2026.</p>
-  <div class="row"><button class="btn" id="again">Light it again</button></div>
+  <div class="row"><button class="btn" id="again">Light it again</button><a class="btn by" href="https://www.instagram.com/_astrospear/" target="_blank" rel="noopener">Made by Astrospear</a></div>
 </main>
 <div class="hint">Drag to walk around, pinch or scroll to get closer</div>
 <nav aria-label="Views"><button data-view="square" aria-pressed="true">Square</button><button data-view="base" aria-pressed="false">Gates</button><button data-view="star" aria-pressed="false">Star</button><button data-view="mosque" aria-pressed="false">Mosque</button></nav>
