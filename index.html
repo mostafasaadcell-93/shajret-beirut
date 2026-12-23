@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Beirut's Christmas tree, 2026</title>
+<meta name="claude:search" content="A real-time 3D recreation of the 25 metre Christmas tree in Martyrs' Square, Beirut, as it stood before 23 December 2026. A short intro switches the lights on from the base to the star, then visitors drag to walk around the tree, with the blue-domed mosque, the cathedral bell tower and the Lebanese flag around it at night.">
+<meta name="description" content="The Christmas tree of Martyrs' Square, Beirut, rebuilt in 3D as it stood before 23 December 2026.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07080d">
+<style>
+@font-face{font-family:Messiri;src:url(fonts/el-messiri-arabic-wght-normal.woff2) format("woff2");font-weight:400 700;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Messiri;src:url(fonts/el-messiri-latin-wght-normal.woff2) format("woff2");font-weight:400 700;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Alexandria;src:url(fonts/alexandria-latin-wght-normal.woff2) format("woff2");font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Alexandria;src:url(fonts/alexandria-arabic-wght-normal.woff2) format("woff2");font-weight:100 900;unicode-range:U+0600-06FF}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#07080d;color:#fdf3dc;font:400 16px/1.5 Alexandria,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity 1.1s}
+#gl:active{cursor:grabbing}
+.ready #gl{opacity:1}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid #ffd98a;outline-offset:3px}
+.shade{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.4s;background:linear-gradient(90deg,rgba(5,6,11,.80),rgba(5,6,11,.42) 30%,transparent 52%)}
+.titled .shade{opacity:1}
+#load{position:fixed;inset:0;display:grid;place-items:center;transition:opacity .8s;pointer-events:none}
+.ready #load{opacity:0}
+#load i{display:block;width:150px;height:2px;background:rgba(253,243,220,.16);overflow:hidden}
+#bar{display:block;height:100%;background:#ffd98a;transform:scaleX(0);transform-origin:0 0;transition:transform .3s}
+.cap-t{position:fixed;left:0;right:0;bottom:15%;text-align:center;font-family:Messiri,serif;opacity:0;transform:translateY(10px);transition:opacity .7s,transform .9s;pointer-events:none;padding:0 20px;text-shadow:0 2px 18px #000}
+.cap .cap-t{opacity:1;transform:none}
+.cap-t b{display:block;font-weight:500;font-size:clamp(1.5rem,4vw,2.4rem);line-height:1.2}
+.cap-t span{color:#d9cba9}
+.hero{position:fixed;left:clamp(20px,6vw,96px);top:50%;transform:translateY(-50%);max-width:430px;pointer-events:none}
+.hero>*{opacity:0;transform:translateY(18px);transition:opacity 1s,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.titled .hero>*{opacity:1;transform:none}
+.titled:not(.roam) .row{pointer-events:auto}
+.titled .hero>:nth-child(2){transition-delay:.14s}.titled .hero>:nth-child(3){transition-delay:.28s}.titled .hero>:nth-child(4){transition-delay:.42s}
+.hero .ar{font:600 clamp(3rem,5.5vw,5.4rem)/1.12 Messiri,serif;color:#ffe3a1;text-shadow:0 0 44px rgba(255,186,80,.38);white-space:nowrap;width:max-content}
+.hero h1{font:500 clamp(1.5rem,2.6vw,2.15rem)/1.2 Messiri,serif;margin-top:10px;text-wrap:balance}
+.hero p{margin-top:14px;color:#dccfb2;font-weight:300;max-width:36ch}
+.roam .hero>*{opacity:0!important;transform:translateY(10px)!important;transition-duration:.5s!important;transition-delay:0s!important}.roam .row{pointer-events:none}.roam .shade{opacity:0}
+.row{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+.btn{height:48px;padding:0 22px;border-radius:99px;font-weight:500;background:#ffe3a1;color:#2a1b06;transition:background .2s,transform .2s}
+.btn:hover{background:#fff1cb}.btn:active{transform:scale(.97)}
+nav{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,14px);display:flex;gap:4px;padding:5px;border-radius:99px;background:rgba(9,10,16,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .8s .5s,transform .9s .5s}
+.free nav{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+nav button{height:44px;padding:0 18px;border-radius:99px;font-size:.94rem;color:#dccfb2;transition:background .25s,color .25s}
+nav button:hover{color:#fff}
+nav button[aria-pressed=true]{background:rgba(255,227,161,.16);color:#ffe3a1}
+.hint{position:fixed;right:clamp(20px,4vw,48px);top:24px;font-size:.92rem;color:#dccfb2;opacity:0;transition:opacity .8s;pointer-events:none;text-shadow:0 1px 8px #000}
+.free .hint{opacity:.9}.moved .hint{opacity:0}
+#skip{position:fixed;right:20px;bottom:max(20px,env(safe-area-inset-bottom));height:44px;padding:0 18px;border-radius:99px;background:rgba(9,10,16,.55);color:#e9dcbd;font-size:.92rem;opacity:0;transition:opacity .5s;pointer-events:none}
+.ready:not(.free) #skip{opacity:1;pointer-events:auto}
+.no{display:none}.nogl .no{display:block;position:fixed;inset:auto 24px 24px;text-align:center}
+@media(max-aspect-ratio:9/10){
+ .shade{background:linear-gradient(0deg,rgba(5,6,11,.95) 6%,rgba(5,6,11,.72) 27%,transparent 46%)}
+ .hero{left:20px;right:20px;top:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 70px);transform:none;max-width:none;text-align:center}
+ .hero .ar{font-size:min(12vw,3.4rem);width:auto}.hero h1{font-size:1.36rem;margin-top:4px}.hero p{margin:6px auto 0;font-size:.95rem;max-width:32ch;text-wrap:balance}.row{justify-content:center;margin-top:14px}
+ .hint{left:0;right:0;top:14px;text-align:center;font-size:.86rem}.btn{height:46px}
+}
+@media(max-height:480px){.hint{display:none}nav{left:auto;right:20px;transform:none!important}#skip{bottom:20px}}
+@media(max-width:380px){nav button{padding:0 13px}}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" role="img" aria-label="The Beirut Christmas tree in Martyrs' Square at night, in 3D. Drag to look around it."></canvas>
+<div class="shade"></div>
+<div id="load"><i><b id="bar"></b></i></div>
+<div class="cap-t"><b>Martyrs' Square, Beirut</b><span>18 December 2026, just before the lights</span></div>
+<main class="hero">
+  <div class="ar" lang="ar" dir="rtl">شجرة بيروت</div>
+  <h1>Beirut's Christmas tree, still standing</h1>
+  <p>Rebuilt in 3D the way it stood in Martyrs' Square before it was burned on 23 December 2026.</p>
+  <div class="row"><button class="btn" id="again">Light it again</button></div>
+</main>
+<div class="hint">Drag to walk around, pinch or scroll to get closer</div>
+<nav aria-label="Views"><button data-view="square" aria-pressed="true">Square</button><button data-view="base" aria-pressed="false">Gates</button><button data-view="star" aria-pressed="false">Star</button><button data-view="mosque" aria-pressed="false">Mosque</button></nav>
+<button id="skip">Skip intro</button>
+<p class="no">This page needs 3D graphics (WebGL), which this browser has turned off.</p>
+<script type="module" src="main.js"></script>
+</body>
+</html>
