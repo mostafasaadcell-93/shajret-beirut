@@ -12,7 +12,7 @@ try{renderer=new T.WebGLRenderer({canvas:$('#gl'),antialias:false,powerPreferenc
 if(renderer)start();
 
 async function start(){
-  const tick=()=>new Promise(r=>setTimeout(r,16)),prog=p=>$('#bar').style.transform=`scaleX(${p})`;
+  const tick=()=>new Promise(r=>setTimeout(r,16)),prog=(p,s=.3)=>{const b=$('#bar').style;b.transitionDuration=s+'s';b.transform=`scaleX(${p})`};
   renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
   let dpr=Math.min(devicePixelRatio||1,phone?2:1.75);
   const scene=new T.Scene();scene.fog=new T.FogExp2(0x0d0b10,.0052);
@@ -60,7 +60,7 @@ async function start(){
     if(port){const free=Math.max(Hh*.42,$('.hero').getBoundingClientRect().top),k=Math.max(30*Hh/free/76,21/(a*76));cam.fov=2*Math.atan(k)*180/Math.PI;oy=Hh/2*(1+.31/k)-free-4}else cam.fov=45;
     home.t.set(0,port?10.6:11.1,0);home.p.set(-Math.sin(.11)*d,port?2.6:2.1,Math.cos(.11)*d);ctl.minDistance=port?13:11;ctl.maxDistance=38;
     cam.setViewOffset(W,Hh,port?0:-W*.115,oy,W,Hh);renderer.setPixelRatio(dpr);renderer.setSize(W,Hh,false);comp.setPixelRatio(dpr);comp.setSize(W,Hh);bloom.setSize(W*dpr/2,Hh*dpr/2);const k=phone?.5:.6;rt.setSize(Math.round(W*dpr*k),Math.round(Hh*dpr*k));U.uPx.value=Hh*dpr/(2*Math.tan(cam.fov*Math.PI/360));cam.updateProjectionMatrix()}
-  await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]);size();addEventListener('resize',()=>{size();if(!intro&&!touched){cam.position.copy(home.p);ctl.target.copy(home.t)}});
+  await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,700))]);size();addEventListener('resize',()=>{size();if(!intro&&!touched){cam.position.copy(home.p);ctl.target.copy(home.t)}});
 
   const v1=new T.Vector3(),v2=new T.Vector3(),up=new T.Vector3();
   function mirror(){cam.updateMatrixWorld();mcam.position.copy(cam.position);mcam.position.y*=-1;v1.set(0,0,-1).applyQuaternion(cam.quaternion);v1.y*=-1;up.set(0,1,0).applyQuaternion(cam.quaternion);up.y*=-1;mcam.up.copy(up);mcam.lookAt(v2.copy(mcam.position).add(v1));mcam.projectionMatrix.copy(cam.projectionMatrix);mcam.updateMatrixWorld();mcam.matrixWorldInverse.copy(mcam.matrixWorld).invert();
@@ -74,7 +74,7 @@ async function start(){
     const lit=t<ON?-1:lerp(-.2,H+4,Math.pow(ss(ON,ON+4.5,t),.92));U.uLit.value=lit;const f=cl(lit/H);const flick=t<ON+.5&&t>ON?.5+.5*Math.sin(t*70):1;for(const l of warm)l.intensity=l.userData.i*cl((lit-l.position.y+4)/6)*flick;
     const s=ss(ON+3.75,ON+4.15,t),burst=Math.exp(-Math.max(0,t-ON-4.0)*1.5)*s;tree.userData.star(s+burst*1.6);U.uPulse.value=burst*.9;bloom.strength=.24+burst*.45;
     renderer.toneMappingExposure=1.12*lerp(.75,1,f);
-    if(intro){const e=ss(0,1,cl((t-.2)/(D-.2))),k=ss(ON+4.3,D,t);path.getPoint(cl(e*1.0),v1);look.getPoint(cl(e),v2);cam.position.lerpVectors(v1,home.p,k);ctl.target.lerpVectors(v2,home.t,k);cam.lookAt(ctl.target);
+    if(intro){const e=ss(0,1,cl((t-.2)/(D-.2))),k=ss(ON+4.3,D,t);path.getPoint(cl(e*1.0),v1);look.getPoint(cl(e),v2);if(REDUCE){cam.position.copy(home.p);ctl.target.copy(home.t)}else{cam.position.lerpVectors(v1,home.p,k);ctl.target.lerpVectors(v2,home.t,k)}cam.lookAt(ctl.target);
       run||body.classList.remove('free');body.classList.toggle('cap',t>.5&&t<ON-.15);body.classList.toggle('titled',t>D-2.1);if(t>=D)endIntro()}}
   function endIntro(){if(!intro)return;intro=false;body.classList.add('titled','free');body.classList.remove('cap');cam.position.copy(home.p);ctl.target.copy(home.t);ctl.enabled=true;ctl.update();ctl.autoRotate=!REDUCE}
   const play=()=>{fly=null;intro=true;touched=false;ctl.enabled=false;ctl.autoRotate=false;t0=now;body.classList.remove('titled','free','roam')};
@@ -88,10 +88,25 @@ async function start(){
       else{if(!REDUCE&&!ctl.autoRotate&&now-idle>7)ctl.autoRotate=true;ctl.update(dt)}if(cam.position.y<.7)cam.position.y=.7}
     if(manual||!(frameN++%(slow?2:1)))mirror();comp.render()}
   let frameN=0,slow=false,cnt=0,acc=0,run=true;
-  prog(1);renderer.compile(scene,cam);await tick();
+  /* get every shader, texture and mesh onto the graphics chip while the loader still shows,
+     so the intro never starts on a phone that is not ready to draw it */
+  prog(.97,6);await tick();
+  renderer.debug.checkShaderErrors=false;
+  renderer.setRenderTarget(comp.renderTarget1);
+  try{await Promise.race([renderer.compileAsync(scene,cam),new Promise(r=>setTimeout(r,15000))])}catch(e){}
+  renderer.setRenderTarget(null);
+  {const culled=[];scene.traverse(o=>{if(o.frustumCulled){culled.push(o);o.frustumCulled=false}});
+   frame(0,true);culled.forEach(o=>o.frustumCulled=true);
+   const gl=renderer.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))}
+  prog(1,.25);await tick();
   window.__tree={seek(t){run=false;t0=0;intro=true;now=0;frame(Math.min(t,D-.001)*1000,true);if(t>=D){intro=true;endIntro();ctl.autoRotate=false;frame(t*1000,true)}},free(a){run=false;if(a.p){intro=false;cam.position.set(...a.p);ctl.target.set(...a.t);cam.lookAt(ctl.target)}now=20;t0=0;U.uT.value=20;state(20);mirror();comp.render()},info:()=>renderer.info.render};
-  body.classList.add('ready');
-  let prev=0;const loop=ms=>{if(!run)return;if(!prev){prev=ms;t0=ms/1000+(REDUCE?-D:.35);last=ms/1000}
-    if(!document.hidden){const gap=ms-prev;if(gap<200){acc+=gap;if(++cnt===50){const a=acc/50;if(a>27&&dpr>1){dpr=Math.max(1,dpr*.82);size()}else if(a>27)slow=true;cnt=acc=0}}frame(ms)}prev=ms;requestAnimationFrame(loop)};
+  /* The page has its own clock: it only moves with frames that were really drawn, at most 0.25 s each.
+     A stall, a slow phone or a hidden tab pauses the intro instead of skipping it. */
+  let prev=0,clock=0,calm=0,waited=0,started=false;const loop=ms=>{if(!run)return;requestAnimationFrame(loop);
+    const gap=prev?ms-prev:0;prev=ms;if(document.hidden)return;
+    if(!started){waited+=Math.min(gap,500);calm=gap>0&&gap<120?calm+1:0;frame(0);if(calm>=4||waited>1500){started=true;body.classList.add('ready');cnt=acc=0}return}
+    clock+=Math.min(gap,250);
+    acc+=Math.min(gap,400);if(++cnt===(acc>1500?20:50)||(cnt>20&&acc>1500)){const a=acc/cnt;if(a>27){if(a>60)slow=true;if(dpr>.8){dpr=Math.max(.8,dpr*(a>60?.65:.82));size()}else slow=true}cnt=acc=0}frame(clock)};
+  if(window.__hold)body.classList.add('ready');
   if(!window.__hold)requestAnimationFrame(loop);
 }

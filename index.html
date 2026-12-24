@@ -14,6 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07080d">
+<link rel="modulepreload" href="main.js"><link rel="modulepreload" href="three.js"><link rel="modulepreload" href="util.js"><link rel="modulepreload" href="tree.js"><link rel="modulepreload" href="square.js">
+<link rel="preload" href="fonts/el-messiri-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Messiri;src:url(fonts/el-messiri-arabic-wght-normal.woff2) format("woff2");font-weight:400 700;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:Messiri;src:url(fonts/el-messiri-latin-wght-normal.woff2) format("woff2");font-weight:400 700;unicode-range:U+0000-00FF,U+2000-206F}
@@ -30,8 +32,9 @@ button:focus-visible,a:focus-visible{outline:2px solid #ffd98a;outline-offset:3p
 .titled .shade{opacity:1}
 #load{position:fixed;inset:0;display:grid;place-items:center;transition:opacity .8s;pointer-events:none}
 .ready #load{opacity:0}
-#load i{display:block;width:150px;height:2px;background:rgba(253,243,220,.16);overflow:hidden}
-#bar{display:block;height:100%;background:#ffd98a;transform:scaleX(0);transform-origin:0 0;transition:transform .3s}
+#load div{text-align:center}#load p{font:600 2.6rem/1.2 Messiri,serif;color:#ffe3a1}#load span{display:block;margin-top:14px;color:#c9bb98;font-size:.95rem}
+#load i{display:block;margin:18px auto 0;width:180px;height:2px;background:rgba(253,243,220,.16);overflow:hidden}
+#bar{display:block;height:100%;background:#ffd98a;transform:scaleX(0);transform-origin:0 0;transition:transform .3s cubic-bezier(.2,.6,.3,1)}
 .cap-t{position:fixed;left:0;right:0;bottom:15%;text-align:center;font-family:Messiri,serif;opacity:0;transform:translateY(10px);transition:opacity .7s,transform .9s;pointer-events:none;padding:0 20px;text-shadow:0 2px 18px #000}
 .cap .cap-t{opacity:1;transform:none}
 .cap-t b{display:block;font-weight:500;font-size:clamp(1.5rem,4vw,2.4rem);line-height:1.2}
@@ -73,7 +76,7 @@ nav button[aria-pressed=true]{background:rgba(255,227,161,.16);color:#ffe3a1}
 <body>
 <canvas id="gl" role="img" aria-label="The Beirut Christmas tree in Martyrs' Square at night, in 3D. Drag to look around it."></canvas>
 <div class="shade"></div>
-<div id="load"><i><b id="bar"></b></i></div>
+<div id="load"><div><p lang="ar" dir="rtl">شجرة بيروت</p><i><b id="bar"></b></i><span>Bringing the square to life</span></div></div>
 <div class="cap-t"><b>Martyrs' Square, Beirut</b><span>18 December 2026, just before the lights</span></div>
 <main class="hero">
   <div class="ar" lang="ar" dir="rtl">شجرة بيروت</div>
